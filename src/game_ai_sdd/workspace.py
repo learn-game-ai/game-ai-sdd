@@ -42,7 +42,7 @@ class Workspace:
     root: Path
 
     def __post_init__(self) -> None:
-        self.root = self.root.expanduser().resolve()
+        self.root = Path(self.root).expanduser().resolve()
 
     # ---------- 目录 ----------
     @property

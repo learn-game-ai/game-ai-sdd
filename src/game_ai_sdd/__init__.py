@@ -1,18 +1,8 @@
-"""Game AI SDD package and command-line entry point."""
+"""Game AI SDD package."""
 
 from __future__ import annotations
 
 from importlib.metadata import PackageNotFoundError, version
-
-import typer
-from rich.console import Console
-
-app = typer.Typer(
-    add_completion=False,
-    context_settings={"help_option_names": ["-h", "--help"]},
-    help="Game AI SDD - Unity 游戏规格驱动开发工具。",
-)
-console = Console()
 
 
 def _version() -> str:
@@ -22,28 +12,8 @@ def _version() -> str:
         return "0.1.0"
 
 
-@app.callback(invoke_without_command=True)
-def cli(
-    ctx: typer.Context,
-    show_version: bool = typer.Option(
-        False,
-        "--version",
-        "-V",
-        help="显示版本并退出。",
-    ),
-) -> None:
-    """运行 Game AI SDD 命令行工具。"""
-    if show_version:
-        console.print(_version())
-        raise typer.Exit()
+__version__ = _version()
 
-    if ctx.invoked_subcommand is None:
-        console.print(ctx.get_help())
+from .cli import app, main  # noqa: E402
 
-
-def main() -> None:
-    """启动命令行入口。"""
-    app(prog_name="game-ai-sdd")
-
-
-__all__ = ["app", "main"]
+__all__ = ["__version__", "app", "main"]

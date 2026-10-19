@@ -1,7 +1,7 @@
 [project]
 name = "game-ai-sdd"
 version = "0.1.0"
-description = "Add your description here"
+description = "LangGraph-powered specification-driven Unity game prototype generator"
 readme = "README.md"
 authors = [
     { name = "杨盼", email = "yangpan.1985@bytedance.com" }
@@ -36,3 +36,7 @@ build-backend = "uv_build"
 dev = [
     "pytest>=9.1.1",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

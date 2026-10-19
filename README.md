@@ -1,12 +1,12 @@
 # Game AI SDD
 
 Game AI SDD 是一个面向 Unity 游戏原型的规格驱动开发（Specification-Driven
-Development，SDD）工具。项目计划通过大语言模型把游戏创意逐步转换为功能规格、
+Development，SDD）工具。它通过大语言模型把游戏创意逐步转换为功能规格、
 技术方案、开发任务和 Unity C# 代码，并在各阶段加入结构化评审与确定性校验。
 
 当前版本为 `0.1.0`，已实现配置、LLM 接入、数据模型、工作区管理、任务校验、
-Unity C# 编译检查以及各阶段的提示词和模板。完整的 LangGraph 流程编排和业务
-命令尚未接入，当前 `game-ai-sdd` 命令提供基础帮助与版本信息。
+Unity C# 编译检查、自动修复、LangGraph 流程编排、SQLite checkpoint、最终报告
+和可离线运行的端到端 CLI。
 
 ## 基础信息
 
@@ -59,6 +59,31 @@ uv run python -m game_ai_sdd
 uv run python src/main.py
 ```
 
+初始化目标 Unity 项目并执行完整流程：
+
+```bash
+uv run game-ai-sdd init --project /path/to/unity-project
+uv run game-ai-sdd run "俯视角方块躲避不断下落的障碍" \
+  --name block-dodge \
+  --project /path/to/unity-project
+```
+
+`run` 默认执行到代码实现和校验完成。使用 `--until spec|plan|tasks|analyze|implement`
+可在指定阶段停止；使用 `@idea.md` 可从文件读取创意。流程失败或中断后可恢复：
+
+```bash
+uv run game-ai-sdd resume 001 --project /path/to/unity-project
+uv run game-ai-sdd status --project /path/to/unity-project
+uv run game-ai-sdd validate 001 --project /path/to/unity-project
+```
+
+无 API Key 时，可以用内置确定性模型验证完整安装和工作流：
+
+```bash
+uv run game-ai-sdd run "方块躲避游戏" --offline \
+  --project /path/to/unity-project
+```
+
 ## 环境配置
 
 `Settings.load()` 会依次读取目标工作区和当前目录下的 `.env`。`SDD_*` 变量优先，
@@ -107,10 +132,14 @@ SDD/
 ├── uv.lock                        # uv 依赖锁文件
 ├── README.md
 └── src/
-    └── game_sdd/
-        ├── __init__.py             # 当前 CLI 入口
+    └── game_ai_sdd/
+        ├── __init__.py             # 包入口与版本
+        ├── cli.py                  # init/run/resume/status/validate 命令
         ├── config.py               # 环境变量读取与运行配置
+        ├── fake.py                 # 端到端离线模型
         ├── llm.py                  # LLM 创建、调用和结构化输出解析
+        ├── pipeline.py             # LangGraph 节点、路由、checkpoint 和报告
+        ├── prompting.py            # 提示词资源加载与渲染
         ├── schemas.py              # 澄清、评审、任务、分析的数据模型
         ├── state.py                # LangGraph 流程状态定义
         ├── workspace.py            # 工作区、文件读写和代码块协议
@@ -187,8 +216,10 @@ SDD/
 - 当前任务、生成文件、编译报告和修复次数；
 - 最终状态和报告路径。
 
-状态设计已为 SQLite checkpoint 断点续跑预留字段，但当前仓库尚未包含图节点和
-流程装配代码。
+`pipeline.py` 将澄清、规格、方案、任务、分析、实现和报告装配成 LangGraph。
+每次运行以功能目录作为 thread ID 写入 `.sdd/checkpoints.sqlite`；节点抛错或进程
+中断后，`resume` 会从最近 checkpoint 继续。规格、方案和任务阶段均经过 LLM 评审，
+任务阶段还必须通过确定性覆盖与依赖校验。
 
 ### 工作区与文件安全
 
@@ -208,6 +239,7 @@ SDD/
 │       ├── tasks.md
 │       ├── tasks.json
 │       ├── analysis.md
+│       ├── compile.json
 │       ├── compile.log
 │       ├── report.md
 │       └── reviews/
@@ -265,13 +297,18 @@ SDD/
 
 ## 当前状态与限制
 
-- CLI 入口尚未实现 `init`、`specify`、`plan`、`tasks`、`implement` 等命令。
-- 尚未提供 LangGraph 节点、图路由、SQLite checkpoint 装配和完整报告生成。
-- `llm.py` 的离线模式依赖 `game_sdd.fake.OfflineGameModel`，该模块当前不存在，
-  因此离线模式暂不可用。
-- 仓库当前没有自动化测试目录。
+- 已支持从游戏创意到 Unity C# 文件的单命令端到端流程，也支持阶段停止、状态查看、
+  重新校验和 checkpoint 恢复。
+- 自动模式会采用澄清问题的推荐答案；当前没有交互式逐题问答和人工审批界面。
 - Unity 编译校验依赖本机 C#/Mono 编译器和 Unity 安装；缺失时只执行静态规则并
   将编译状态标记为 `skipped`。
+- NUnit 或 UnityEditor 引用不可用时，相应测试/Editor 文件会列入
+  `compile.json.skipped_files`，报告中会明确说明。
+- 离线模型用于安装验证和自动化测试，输出固定的小型示例；实际游戏生成应配置
+  OpenAI 兼容模型服务。
 
-因此，当前代码更适合作为 SDD 工具的核心基础库继续开发，而不是直接用于完整的
-端到端游戏生成流程。
+运行自动化测试：
+
+```bash
+uv run python -m pytest -q
+```

@@ -128,8 +128,20 @@ def _engine_refs(managed: Path) -> list[str]:
 
 
 def _editor_refs(managed: Path) -> list[str]:
-    refs = [managed / "UnityEditor.CoreModule.dll", managed / "UnityEditor.dll", managed / "UnityEngine" / "UnityEditor.CoreModule.dll"]
-    refs += list((managed / "UnityEngine").glob("UnityEditor*.dll"))
+    module_refs = [
+        managed / "UnityEditor.CoreModule.dll",
+        managed / "UnityEngine" / "UnityEditor.CoreModule.dll",
+    ]
+    refs = [path for path in module_refs if path.exists()]
+    # Unity 2017+ splits editor APIs into modules. Loading the legacy facade
+    # beside CoreModule can define MenuItem and other types twice.
+    if not refs:
+        refs = [managed / "UnityEditor.dll"]
+    refs += [
+        path
+        for path in (managed / "UnityEngine").glob("UnityEditor*.dll")
+        if path.name != "UnityEditor.CoreModule.dll"
+    ]
     seen, out = set(), []
     for r in refs:
         if r.exists() and r.name not in seen:
@@ -345,14 +357,19 @@ def topo_order(tasks: list[dict]) -> list[dict]:
     ordered: list[dict] = []
     remaining = list(tasks)
     while remaining:
-        progressed = False
-        for t in list(remaining):
-            if all(d in done or d not in by_id for d in t.get("depends_on", [])):
-                ordered.append(t)
-                done.add(t["id"])
-                remaining.remove(t)
-                progressed = True
-        if not progressed:  # 有环时退化为原顺序，避免死循环
+        ready = [
+            task
+            for task in remaining
+            if all(
+                dependency in done or dependency not in by_id
+                for dependency in task.get("depends_on", [])
+            )
+        ]
+        if not ready:  # 有环时退化为原顺序，避免死循环
             ordered += remaining
             break
+        ordered.extend(ready)
+        done.update(task["id"] for task in ready)
+        ready_ids = {task["id"] for task in ready}
+        remaining = [task for task in remaining if task["id"] not in ready_ids]
     return ordered
