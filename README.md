@@ -1,6 +1,6 @@
-# Game SDD
+# Game AI SDD
 
-Game SDD 是一个面向 Unity 游戏原型的规格驱动开发（Specification-Driven
+Game AI SDD 是一个面向 Unity 游戏原型的规格驱动开发（Specification-Driven
 Development，SDD）工具。项目计划通过大语言模型把游戏创意逐步转换为功能规格、
 技术方案、开发任务和 Unity C# 代码，并在各阶段加入结构化评审与确定性校验。
 
