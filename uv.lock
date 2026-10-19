@@ -201,7 +201,7 @@ wheels = [
 ]
 
 [[package]]
-name = "game-sdd"
+name = "game-ai-sdd"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

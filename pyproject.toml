@@ -1,5 +1,5 @@
 [project]
-name = "game-sdd"
+name = "game-ai-sdd"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -19,7 +19,10 @@ dependencies = [
 ]
 
 [project.scripts]
-game-sdd = "game_sdd:main"
+game-ai-sdd = "game_ai_sdd:main"
+
+[tool.uv.build-backend]
+module-name = "game_ai_sdd"
 
 [[tool.uv.index]]
 url = "https://mirrors.aliyun.com/pypi/simple/"

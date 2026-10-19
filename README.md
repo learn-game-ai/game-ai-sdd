@@ -5,15 +5,15 @@ Development，SDD）工具。项目计划通过大语言模型把游戏创意逐
 技术方案、开发任务和 Unity C# 代码，并在各阶段加入结构化评审与确定性校验。
 
 当前版本为 `0.1.0`，已实现配置、LLM 接入、数据模型、工作区管理、任务校验、
-Unity C# 编译检查以及各阶段的提示词和模板。完整的 LangGraph 流程编排和可用的
-命令行命令尚未接入，当前 `game-sdd` 命令仅输出欢迎信息。
+Unity C# 编译检查以及各阶段的提示词和模板。完整的 LangGraph 流程编排和业务
+命令尚未接入，当前 `game-ai-sdd` 命令提供基础帮助与版本信息。
 
 ## 基础信息
 
 | 项目 | 内容 |
 |---|---|
-| 包名 | `game-sdd` |
-| Python 包 | `game_sdd` |
+| 包名 | `game-ai-sdd` |
+| Python 包 | `game_ai_sdd` |
 | 当前版本 | `0.1.0` |
 | Python 版本 | `>= 3.12` |
 | 包管理与构建 | uv、uv_build |
@@ -45,22 +45,18 @@ Unity C# 编译检查以及各阶段的提示词和模板。完整的 LangGraph 
 uv sync
 ```
 
-运行当前 CLI 入口：
+运行 CLI 入口：
 
 ```bash
-uv run game-sdd
+uv run game-ai-sdd
+uv run game-ai-sdd --version
 ```
 
-当前输出为：
-
-```text
-Hello from game-sdd!
-```
-
-也可以直接调用模块入口：
+也可以直接调用模块入口或 `src/main.py`：
 
 ```bash
-uv run python -c "from game_sdd import main; main()"
+uv run python -m game_ai_sdd
+uv run python src/main.py
 ```
 
 ## 环境配置

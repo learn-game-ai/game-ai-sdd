@@ -1,7 +1,7 @@
 # 项目宪章（Constitution）
 
 > 所有 SDD 阶段（spec / plan / tasks / implement）都必须遵守本宪章。修改本文件即可调整团队规范，无需改代码。
-> 生成于 `game-sdd init`，请按项目实际情况修改。
+> 生成于 `game-ai-sdd init`，请按项目实际情况修改。
 
 ## 1. 技术栈
 - 引擎：Unity 2021.3 LTS 及以上；脚本语言 C# 9（与 Unity 2021.3 编译器一致）。
