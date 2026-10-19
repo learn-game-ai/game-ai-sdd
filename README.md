@@ -5,8 +5,8 @@ Development，SDD）工具。项目计划通过大语言模型把游戏创意逐
 技术方案、开发任务和 Unity C# 代码，并在各阶段加入结构化评审与确定性校验。
 
 当前版本为 `0.1.0`，已实现配置、LLM 接入、数据模型、工作区管理、任务校验、
-Unity C# 编译检查以及各阶段的提示词和模板。完整的 LangGraph 流程编排和业务
-命令尚未接入，当前 `game-ai-sdd` 命令提供基础帮助与版本信息。
+Unity C# 编译检查，以及 `init`、`specify`、`plan`、`tasks`、`implement`
+顺序式 CLI 工作流。
 
 ## 基础信息
 
@@ -59,6 +59,27 @@ uv run python -m game_ai_sdd
 uv run python src/main.py
 ```
 
+初始化 Unity 项目中的 SDD 工作区：
+
+```bash
+uv run game-ai-sdd init --project /path/to/unity-project
+```
+
+按阶段生成规格、方案和任务，再实现代码：
+
+```bash
+uv run game-ai-sdd specify "俯视角陨石躲避游戏" \
+  --name meteor-dodge --project /path/to/unity-project
+uv run game-ai-sdd plan 001 --project /path/to/unity-project
+uv run game-ai-sdd tasks 001 --project /path/to/unity-project
+uv run game-ai-sdd implement 001 --project /path/to/unity-project
+```
+
+`specify` 也支持 `@idea.md` 从文件读取创意。后续命令的功能参数可以使用编号
+（如 `001`）、完整目录名或功能目录路径。每个阶段都会检查所需的上游产物；
+`implement` 支持跳过已完成任务，并在代码生成后执行 Unity 静态规则和可用的
+C# 编译检查。
+
 ## 环境配置
 
 `Settings.load()` 会依次读取目标工作区和当前目录下的 `.env`。`SDD_*` 变量优先，
@@ -108,7 +129,8 @@ SDD/
 ├── README.md
 └── src/
     └── game_sdd/
-        ├── __init__.py             # 当前 CLI 入口
+        ├── __init__.py             # 包入口与版本
+        ├── cli.py                  # 顺序式 CLI 命令与阶段编排
         ├── config.py               # 环境变量读取与运行配置
         ├── llm.py                  # LLM 创建、调用和结构化输出解析
         ├── schemas.py              # 澄清、评审、任务、分析的数据模型
@@ -265,13 +287,12 @@ SDD/
 
 ## 当前状态与限制
 
-- CLI 入口尚未实现 `init`、`specify`、`plan`、`tasks`、`implement` 等命令。
-- 尚未提供 LangGraph 节点、图路由、SQLite checkpoint 装配和完整报告生成。
-- `llm.py` 的离线模式依赖 `game_sdd.fake.OfflineGameModel`，该模块当前不存在，
+- CLI 已提供顺序式阶段命令，但尚未提供 LangGraph 节点、图路由、SQLite
+  checkpoint 装配和完整报告生成。
+- `llm.py` 的离线模式依赖 `game_ai_sdd.fake.OfflineGameModel`，该模块当前不存在，
   因此离线模式暂不可用。
-- 仓库当前没有自动化测试目录。
 - Unity 编译校验依赖本机 C#/Mono 编译器和 Unity 安装；缺失时只执行静态规则并
   将编译状态标记为 `skipped`。
 
-因此，当前代码更适合作为 SDD 工具的核心基础库继续开发，而不是直接用于完整的
-端到端游戏生成流程。
+当前 CLI 可按阶段完成从创意到 Unity C# 文件的生成；自动澄清、人工评审门禁、
+完整报告和基于 checkpoint 的断点恢复仍待后续流程编排补齐。
